@@ -12,13 +12,13 @@ and check whether the MT8188 ALSA card registers; revert if it does
 not resolve the probe failure.
 
 ---
- arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi | 5 -----
- 1 file changed, 5 deletions(-)
+ arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi | 4 ----
+ 1 file changed, 4 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi b/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi
 --- a/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi
 +++ b/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi
-@@ -1461,10 +1461,5 @@
+@@ -1461,9 +1461,5 @@
  	dai-link-4 {
  		link-name = "DPTX_BE";
  
