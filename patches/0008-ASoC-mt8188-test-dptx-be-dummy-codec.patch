@@ -18,9 +18,15 @@ not resolve the probe failure.
 diff --git a/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi b/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi
 --- a/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi
 +++ b/arch/arm64/boot/dts/mediatek/mt8188-geralt.dtsi
-@@ -1465,3 +1465,0 @@
+@@ -1461,9 +1461,6 @@
+ 	dai-link-4 {
+ 		link-name = "DPTX_BE";
+ 
 -		codec {
 -			sound-dai = <&dp_tx>;
 -		};
+-
+ 	};
+ };
 -- 
 2.43.0
