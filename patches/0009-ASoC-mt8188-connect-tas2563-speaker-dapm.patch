@@ -15,34 +15,32 @@ This is a routing-only change; it does not alter the codec controls,
 firmware, or speaker calibration.
 
 ---
- sound/soc/mediatek/mt8188/mt8188-mt6359.c | 8 ++++++++
- 1 file changed, 8 insertions(+)
+ sound/soc/mediatek/mt8188/mt8188-mt6359.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
 
 diff --git a/sound/soc/mediatek/mt8188/mt8188-mt6359.c b/sound/soc/mediatek/mt8188/mt8188-mt6359.c
 --- a/sound/soc/mediatek/mt8188/mt8188-mt6359.c
 +++ b/sound/soc/mediatek/mt8188/mt8188-mt6359.c
-@@ -278,6 +278,10 @@ static const struct snd_soc_dapm_widget mt8188_dumb_spk_widgets[] = {
+@@ -277,3 +277,8 @@ static const struct snd_soc_dapm_widget mt8188_dumb_spk_widgets[] = {
  	SND_SOC_DAPM_SPK("Ext Spk", NULL),
  };
-
++
 +static const struct snd_soc_dapm_route mt8188_dumb_spk_routes[] = {
 +	{ "Ext Spk", NULL, "OUT" },
 +};
 +
- static const struct snd_kcontrol_new mt8188_dual_spk_controls[] = {
- 	SOC_DAPM_PIN_SWITCH("Left Spk"),
- 	SOC_DAPM_PIN_SWITCH("Right Spk"),
-@@ -656,6 +660,10 @@ static int mt8188_dumb_amp_init(struct snd_soc_pcm_runtime *rtd)
+@@ -656,7 +661,12 @@ static int mt8188_dumb_amp_init(struct snd_soc_pcm_runtime *rtd)
+ 		dev_err(rtd->dev, "unable to add Dumb card controls, ret %d\\n", ret);
  		return ret;
  	}
-
+ 
 +	ret = snd_soc_dapm_add_routes(&card->dapm, mt8188_dumb_spk_routes,
 +				      ARRAY_SIZE(mt8188_dumb_spk_routes));
 +	if (ret)
-+		dev_warn(rtd->dev, "unable to connect TAS speaker output to Ext Spk: %d\n", ret);
++		dev_warn(rtd->dev, "unable to connect TAS speaker output to Ext Spk: %d\\n", ret);
 +
  	return 0;
  }
-
+ 
 --
 2.39.5
