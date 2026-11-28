@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] ASoC: mt8188: connect TAS2563 output to Ext Spk
+
+The TAS2563 codec DAPM graph provides the path ASI -> SPK -> OUT.
+The MT8188 machine driver creates the card-level Ext Spk endpoint for
+the fallback amplifier link, but does not connect that endpoint to the
+codec's OUT widget.
+
+Add the cross-component DAPM route after creating Ext Spk, so both route
+endpoints are registered when the route is added. Keep route failure
+non-fatal because this fallback init is also used by other codec
+variants which may not expose an OUT widget.
+
+This is a routing-only change; it does not alter the codec controls,
+firmware, or speaker calibration.
+
+---
+ sound/soc/mediatek/mt8188/mt8188-mt6359.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/sound/soc/mediatek/mt8188/mt8188-mt6359.c b/sound/soc/mediatek/mt8188/mt8188-mt6359.c
+--- a/sound/soc/mediatek/mt8188/mt8188-mt6359.c
++++ b/sound/soc/mediatek/mt8188/mt8188-mt6359.c
+@@ -278,6 +278,10 @@ static const struct snd_soc_dapm_widget mt8188_dumb_spk_widgets[] = {
+ 	SND_SOC_DAPM_SPK("Ext Spk", NULL),
+ };
+
++static const struct snd_soc_dapm_route mt8188_dumb_spk_routes[] = {
++	{ "Ext Spk", NULL, "OUT" },
++};
++
+ static const struct snd_kcontrol_new mt8188_dual_spk_controls[] = {
+ 	SOC_DAPM_PIN_SWITCH("Left Spk"),
+ 	SOC_DAPM_PIN_SWITCH("Right Spk"),
+@@ -656,6 +660,10 @@ static int mt8188_dumb_amp_init(struct snd_soc_pcm_runtime *rtd)
+ 		return ret;
+ 	}
+
++	ret = snd_soc_dapm_add_routes(&card->dapm, mt8188_dumb_spk_routes,
++				      ARRAY_SIZE(mt8188_dumb_spk_routes));
++	if (ret)
++		dev_warn(rtd->dev, "unable to connect TAS speaker output to Ext Spk: %d\n", ret);
++
+ 	return 0;
+ }
+
+--
+2.39.5
