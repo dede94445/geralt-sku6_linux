@@ -1,3 +1,31 @@
+============ In debian/ubuntu environment install prereqs================================================
+# apt install make gcc perl bc bison flex libssl-dev libelf-dev zstd cpio lld llvm clang build-essential
+=========================================================================================================
+
+============ Make defconfig and build on aarch64 ========================================================
+$ make O=./out ARCH=arm64 LOCALVERSION=-geralt-sku6_linux CC=clang LLVM=1 LLVM_IAS=1 -j$(nproc) geralt-sku6_defconfig
+$ make O=./out ARCH=arm64 LOCALVERSION=-geralt-sku6_linux CC=clang LLVM=1 LLVM_IAS=1 -j$(nproc)
+=========================================================================================================
+
+
+========= Generate modules installing them or packing in tarball ========================================
+$ sudo make O=./out ARCH=arm64 LOCALVERSION=-geralt-sku6_linux CC=clang LLVM=1 LLVM_IAS=1 -j$(nproc) modules_install
+$ make O=./out ARCH=arm64 LOCALVERSION=-geralt-sku6_linux CC=clang LLVM=1 LLVM_IAS=1 -j$(nproc) tar-pkg
+=========================================================================================================
+
+============ Build bootable image KERN-A format =========================================================
+$ mkdepthcharge -o /home/user/KERN-A.img --arch arm64 --compress lzma --cmdline "console=tty1 earlyprintk=tty1 earlycon=tty1 fbcon=rotate:3 loglevel=7 init=/sbin/init root=/dev/sdaX rootwait rw" 
+  \ --vmlinuz ./out/arch/arm64/boot/Image ./out/arch/arm64/boot/dtb/mediatek/geralt-sku6.dts
+=========================================================================================================
+
+============ Write KERN-A.img to destination disk partition ad set it bootable===========================
+# cgpt add -i 1 -t PARTNUMBER -P 15 -T 5 -S 1 /dev/sdX
+=========================================================================================================
+
+
+
+
+
 Linux kernel
 ============
 
