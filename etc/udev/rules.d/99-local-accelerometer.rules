@@ -1,0 +1,6 @@
+# Lenovo Chromebook Duet 11 (Ciri)
+# Correzione provvisoria orientamento accelerometro
+# Asse X invertito rispetto alla matrice precedente.
+# Assi Y e Z mantenuti invariati.
+
+SUBSYSTEM=="iio", KERNEL=="iio:device*", ATTR{name}=="cros-ec-accel", ENV{ACCEL_MOUNT_MATRIX}="1, 0, 0; 0, -1, 0; 0, 0, -1"
