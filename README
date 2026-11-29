@@ -15,7 +15,7 @@ $ make O=./out ARCH=arm64 LOCALVERSION=-geralt-sku6_linux CC=clang LLVM=1 LLVM_I
 
 ============ Build bootable image KERN-A format =========================================================
 $ mkdepthcharge -o /home/user/KERN-A.img --arch arm64 --compress lzma --cmdline "console=tty1 earlyprintk=tty1 earlycon=tty1 fbcon=rotate:3 loglevel=7 init=/sbin/init root=/dev/sdaX rootwait rw" 
-  \ --vmlinuz ./out/arch/arm64/boot/Image ./out/arch/arm64/boot/dtb/mediatek/geralt-sku6.dts
+  --vmlinuz ./out/arch/arm64/boot/Image ./out/arch/arm64/boot/dts/mediatek/mt8188-geralt-ciri-sku6.dtb
 =========================================================================================================
 
 ============ Write KERN-A.img to destination disk partition (GPT CODE PART 7F00) ad set it bootable======
