@@ -18,8 +18,10 @@ $ mkdepthcharge -o /home/user/KERN-A.img --arch arm64 --compress lzma --cmdline 
   \ --vmlinuz ./out/arch/arm64/boot/Image ./out/arch/arm64/boot/dtb/mediatek/geralt-sku6.dts
 =========================================================================================================
 
-============ Write KERN-A.img to destination disk partition ad set it bootable===========================
-# cgpt add -i 1 -t PARTNUMBER -P 15 -T 5 -S 1 /dev/sdX
+============ Write KERN-A.img to destination disk partition (GPT CODE PART 7F00) ad set it bootable======
+Example:
+# dd if=KERN-A.img of=/dev/sda1
+# cgpt add -i 1 -t 1 -P 15 -T 5 -S 1 /dev/sda
 =========================================================================================================
 
 
