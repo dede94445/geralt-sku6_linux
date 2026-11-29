@@ -1,0 +1,3 @@
+# Lenovo Chromebook Duet 11 (Ciri) - keep MT8188 audio controller active.
+# Prevents AFE_SOF_DL2 runtime-PM failure after boot/resume.
+SUBSYSTEM=="platform", KERNEL=="10b10000.audio-controller", TEST=="power/control", ATTR{power/control}="on"
