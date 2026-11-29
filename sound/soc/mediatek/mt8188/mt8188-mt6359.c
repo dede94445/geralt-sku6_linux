@@ -279,6 +279,10 @@ static const struct snd_soc_dapm_widget mt8188_dumb_spk_widgets[] = {
 	SND_SOC_DAPM_SPK("Ext Spk", NULL),
 };
 
+static const struct snd_soc_dapm_route mt8188_dumb_spk_routes[] = {
+	{ "Ext Spk", NULL, "OUT" },
+};
+
 static const struct snd_kcontrol_new mt8188_dual_spk_controls[] = {
 	SOC_DAPM_PIN_SWITCH("Left Spk"),
 	SOC_DAPM_PIN_SWITCH("Right Spk"),
@@ -655,6 +659,11 @@ static int mt8188_dumb_amp_init(struct snd_soc_pcm_runtime *rtd)
 		return ret;
 	}
 
+	ret = snd_soc_dapm_add_routes(&card->dapm, mt8188_dumb_spk_routes,
+				      ARRAY_SIZE(mt8188_dumb_spk_routes));
+	if (ret)
+		dev_warn(rtd->dev, "unable to connect TAS speaker output to Ext Spk: %d\n", ret);
+
 	return 0;
 }
 
@@ -876,21 +885,55 @@ static const struct snd_soc_ops mt8188_rt5682s_i2s_ops = {
 	.hw_params = mt8188_rt5682s_i2s_hw_params,
 };
 
+static struct snd_soc_component *
+mt8188_get_afe_component(struct snd_soc_pcm_runtime *rtd)
+{
+	struct snd_soc_pcm_runtime *runtime;
+
+	for_each_card_rtds(rtd->card, runtime) {
+		struct snd_soc_component *cmpnt_afe;
+
+		cmpnt_afe = snd_soc_rtdcom_lookup(runtime, AFE_PCM_NAME);
+		if (cmpnt_afe)
+			return cmpnt_afe;
+	}
+
+	return NULL;
+}
+
+static int mt8188_sof_be_startup(struct snd_pcm_substream *substream)
+{
+	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
+	struct snd_soc_component *cmpnt_afe;
+
+	cmpnt_afe = mt8188_get_afe_component(rtd);
+	if (!cmpnt_afe)
+		return -ENODEV;
+
+	return pm_runtime_resume_and_get(cmpnt_afe->dev);
+}
+
+static void mt8188_sof_be_shutdown(struct snd_pcm_substream *substream)
+{
+	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
+	struct snd_soc_component *cmpnt_afe;
+
+	cmpnt_afe = mt8188_get_afe_component(rtd);
+	if (cmpnt_afe)
+		pm_runtime_put(cmpnt_afe->dev);
+}
+
 static int mt8188_sof_be_hw_params(struct snd_pcm_substream *substream,
 				   struct snd_pcm_hw_params *params)
 {
 	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
-	struct snd_soc_component *cmpnt_afe = NULL;
-	struct snd_soc_pcm_runtime *runtime;
+	struct snd_soc_component *cmpnt_afe;
 
-	/* find afe component */
-	for_each_card_rtds(rtd->card, runtime) {
-		cmpnt_afe = snd_soc_rtdcom_lookup(runtime, AFE_PCM_NAME);
-		if (cmpnt_afe)
-			break;
-	}
+	cmpnt_afe = mt8188_get_afe_component(rtd);
+	if (!cmpnt_afe)
+		return -ENODEV;
 
-	if (cmpnt_afe && !pm_runtime_active(cmpnt_afe->dev)) {
+	if (!pm_runtime_active(cmpnt_afe->dev)) {
 		dev_err(rtd->dev, "afe pm runtime is not active!!\n");
 		return -EINVAL;
 	}
@@ -899,6 +942,8 @@ static int mt8188_sof_be_hw_params(struct snd_pcm_substream *substream,
 }
 
 static const struct snd_soc_ops mt8188_sof_be_ops = {
+	.startup = mt8188_sof_be_startup,
+	.shutdown = mt8188_sof_be_shutdown,
 	.hw_params = mt8188_sof_be_hw_params,
 };
 
@@ -1095,6 +1140,9 @@ static struct snd_soc_dai_link mt8188_mt6359_dai_links[] = {
 		},
 		.dynamic = 1,
 		.dpcm_capture = 1,
+		.dpcm_merged_chan = 1,
+		.dpcm_merged_rate = 1,
+		.dpcm_merged_format = 1,
 		SND_SOC_DAILINK_REG(capture8),
 	},
 	[DAI_LINK_UL9_FE] = {

@@ -1461,10 +1461,6 @@
 	dai-link-4 {
 		link-name = "DPTX_BE";
 
-		codec {
-			sound-dai = <&dp_tx>;
-		};
-
 	};
 };
 
