@@ -1,5 +1,5 @@
 ============ In debian/ubuntu environment install prereqs================================================
-# apt install make gcc perl bc bison flex libssl-dev libelf-dev zstd cpio lld llvm clang build-essential
+# apt install depthcharge-tools make gcc perl bc bison flex libssl-dev libelf-dev zstd cpio lld llvm clang build-essential
 =========================================================================================================
 
 ============ Make defconfig and build on aarch64 ========================================================
