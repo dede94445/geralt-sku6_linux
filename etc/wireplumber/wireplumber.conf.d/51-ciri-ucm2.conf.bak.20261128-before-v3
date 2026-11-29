@@ -1,0 +1,75 @@
+# Ciri SKU6 (MT8188 + TAS2563/ES8326)
+# System-wide WirePlumber 0.5.8 configuration.
+# Force ALSA UCM2 via ACP, disable the problematic Pro Audio profile,
+# and do not restore stale per-user profile/default-node selections.
+wireplumber.settings = {
+  device.restore-profile = false
+  node.restore-default-targets = false
+}
+
+monitor.alsa.rules = [
+  {
+    matches = [
+      { device.name = "alsa_card.platform-sound" }
+    ]
+    actions = {
+      update-props = {
+        api.alsa.use-acp = true
+        api.alsa.use-ucm = true
+        api.acp.auto-profile = false
+        api.acp.auto-port = false
+        api.acp.disable-pro-audio = true
+        device.profile = "HiFi"
+        device.description = "Audio interno"
+      }
+    }
+  }
+  {
+    matches = [
+      { node.name = "alsa_output.platform-sound.HiFi__Speaker__sink" }
+    ]
+    actions = {
+      update-props = {
+        node.description = "Altoparlanti interni"
+        node.nick = "Altoparlanti interni"
+        device.profile.description = "Altoparlanti interni"
+      }
+    }
+  }
+  {
+    matches = [
+      { node.name = "alsa_output.platform-sound.HiFi__Headphone__sink" }
+    ]
+    actions = {
+      update-props = {
+        node.description = "Cuffie"
+        node.nick = "Cuffie"
+        device.profile.description = "Cuffie"
+      }
+    }
+  }
+  {
+    matches = [
+      { node.name = "alsa_input.platform-sound.HiFi__Internal_Mic__source" }
+    ]
+    actions = {
+      update-props = {
+        node.description = "Microfono interno"
+        node.nick = "Microfono interno"
+        device.profile.description = "Microfono interno"
+      }
+    }
+  }
+  {
+    matches = [
+      { node.name = "alsa_input.platform-sound.HiFi__Mic__source" }
+    ]
+    actions = {
+      update-props = {
+        node.description = "Microfono cuffie"
+        node.nick = "Microfono cuffie"
+        device.profile.description = "Microfono cuffie"
+      }
+    }
+  }
+]
