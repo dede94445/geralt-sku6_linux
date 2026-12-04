@@ -1,0 +1,3 @@
+# Lenovo Ciri - grant active local session access to ISP DMA heaps
+SUBSYSTEM=="dma_heap", KERNEL=="system", TAG+="uaccess"
+SUBSYSTEM=="dma_heap", KERNEL=="scp-isp-cma-region", TAG+="uaccess"
